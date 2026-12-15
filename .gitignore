@@ -1,0 +1,8 @@
+.pio/
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+third_party/
+.venv/
+__pycache__/
