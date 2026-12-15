@@ -357,6 +357,7 @@ static void runGame() {
 }
 
 static void runEditor() {
+    waitTouchRelease();
     touchWasDown=false;
     int lastX=-1,lastY=-1;
     drawEditor();
