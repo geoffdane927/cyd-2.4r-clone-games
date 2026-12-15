@@ -62,6 +62,11 @@ static bool touchTap(int &x,int &y) {
     return tapped;
 }
 
+static void waitTouchRelease() {
+    while(touch.touched()) delay(8);
+    touchWasDown=false;
+}
+
 static bool solve3(float m[3][4],float out[3]) {
     for(int i=0;i<3;i++) {
         int pivot=i;
@@ -390,6 +395,7 @@ static void runSettings() {
         int x=0,y=0;
         if(touchTap(x,y)) {
             if(y>=112&&y<150) {
+                waitTouchRelease();
                 calibrateTouch();
                 drawSettings();
             } else if(y>=158&&y<198) {
@@ -459,7 +465,7 @@ void setup() {
             updateController();
             int x=0,y=0;
             if(touchTap(x,y)) {
-                if(y>=170&&x<160) calibrateTouch();
+                if(y>=170&&x<160) { waitTouchRelease(); calibrateTouch(); }
                 break;
             }
             if(controllerConnected()&&controller->a()) break;
