@@ -1,0 +1,32 @@
+name: Build CYD Mode 7 Racer
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: mode7-platformio-6.1.19-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install "platformio==6.1.19"
+      - name: Build firmware
+        run: pio run -e cyd_2432s024r
+      - name: Stage Launcher application image
+        run: |
+          mkdir -p dist
+          cp .pio/build/cyd_2432s024r/firmware.bin dist/firmware.bin
+          cp README.md dist/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyd-mode7-racer-firmware
+          path: dist/
+          if-no-files-found: error
