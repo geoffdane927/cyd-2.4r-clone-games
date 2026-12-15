@@ -345,6 +345,7 @@ static void driveFrame() {
 }
 
 static void runGame() {
+    waitTouchRelease();
     resetCar();lastFrame=millis();touchWasDown=false;
     while(running) {
         driveFrame();
@@ -424,9 +425,16 @@ static void homeLoop() {
             else if(y>=180&&y<225) { runSettings(); }
         }
         if(controllerConnected()) {
-            if(controller->a()) runGame();
-            else if(controller->b()) runEditor();
-            else if(controller->x()) { runSettings(); }
+            if(controller->a()) {
+                runGame();
+                while(controllerConnected()&&controller->a()) { updateController(); delay(8); }
+            } else if(controller->b()) {
+                runEditor();
+                while(controllerConnected()&&controller->b()) { updateController(); delay(8); }
+            } else if(controller->x()) {
+                runSettings();
+                while(controllerConnected()&&controller->x()) { updateController(); delay(8); }
+            }
         }
         delay(12);
     }
