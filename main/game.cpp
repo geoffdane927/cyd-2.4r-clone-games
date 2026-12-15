@@ -149,6 +149,7 @@ static void generateDefaultTrack() {
 static bool saveTrack() {
     if(!sdReady) return false;
     if(!SD.exists("/DATA")) SD.mkdir("/DATA");
+    if(SD.exists("/DATA/RACER.TRK")) SD.remove("/DATA/RACER.TRK");
     File f=SD.open("/DATA/RACER.TRK",FILE_WRITE);
     if(!f) return false;
     const uint8_t header[8]={'M','7','T','R',1,0,128,128};
@@ -381,28 +382,27 @@ static void runEditor() {
     drawHome();
 }
 
-static void pairScreen() {
+static void runSettings() {
     BP32.enableNewBluetoothConnections(true);
-    uint32_t last=0;
+    drawSettings();
     while(running) {
         updateController();
-        if(millis()-last>400) {
-            tft.fillScreen(0x1082);drawHeader("BLUETOOTH");
-            tft.setTextColor(TFT_WHITE,0x1082);
-            tft.drawCentreString("Hold the Pair button on your",160,60,2);
-            tft.drawCentreString("Xbox Wireless Controller.",160,84,2);
-            tft.setTextColor(controllerConnected()?TFT_GREEN:TFT_YELLOW,0x1082);
-            tft.drawCentreString(controllerConnected()?"CONTROLLER CONNECTED":"SEARCHING FOR CONTROLLER",160,124,2);
-            tft.fillRoundRect(30,176,260,40,6,0x4208);
-            tft.setTextColor(TFT_WHITE,0x4208);tft.drawCentreString("BACK",160,188,2);
-            last=millis();
-        }
         int x=0,y=0;
-        if(touchTap(x,y)&&y>170) break;
-        if(controllerConnected()&&controller->miscStart()) break;
+        if(touchTap(x,y)) {
+            if(y>=112&&y<150) {
+                calibrateTouch();
+                drawSettings();
+            } else if(y>=158&&y<198) {
+                drawHome();
+                return;
+            }
+        }
+        if(controllerConnected()&&controller->miscStart()) {
+            drawHome();
+            return;
+        }
         delay(12);
     }
-    drawHome();
 }
 
 static void homeLoop() {
@@ -414,12 +414,12 @@ static void homeLoop() {
         if(tapped) {
             if(y>=76&&y<120) { runGame(); }
             else if(y>=128&&y<170) { runEditor(); }
-            else if(y>=180&&y<225) { drawSettings(); pairScreen(); }
+            else if(y>=180&&y<225) { runSettings(); }
         }
         if(controllerConnected()) {
             if(controller->a()) runGame();
             else if(controller->b()) runEditor();
-            else if(controller->x()) { drawSettings();pairScreen(); }
+            else if(controller->x()) { runSettings(); }
         }
         delay(12);
     }
